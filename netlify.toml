@@ -1,0 +1,5 @@
+# useleadly.io static site. Netlify builds nothing; it publishes the site/ folder.
+# App pages and /api are proxied to the Render backend by site/_redirects.
+[build]
+  publish = "site"
+  command = ""

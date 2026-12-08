@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta property="og:image" content="https://useleadly.io/.netlify/og-image/f24df5a9509a01cc4951e8c154594147.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leadly — Pricing | Start Free</title>
+<meta name="description" content="Simple, affordable pricing for Leadly. Start on the free plan, no credit card required. Paid plans from $9/month, cancel anytime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f5;
+    --muted: #8888a0;
+    --accent: #16a34a;
+    --accent2: #4ade80;
+    --accent-glow: rgba(22,163,74,0.25);
+    --green: #4ade80;
+    --green-bg: rgba(74,222,128,0.1);
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; line-height: 1.15; }
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.3rem;
+    background: linear-gradient(135deg, #fff 40%, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a { font-size: 0.9rem; color: var(--muted); transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0.6rem 1.3rem; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.9rem;
+    cursor: pointer; transition: all .2s; border: none;
+  }
+
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 0 24px var(--accent-glow);
+  }
+  .btn-primary:hover { background: #00c96a; transform: translateY(-1px); box-shadow: 0 0 32px var(--accent-glow); }
+
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-outline:hover { background: var(--bg3); border-color: var(--accent); }
+
+  .btn-lg { padding: 0.85rem 2rem; font-size: 1rem; border-radius: 10px; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 1.5rem 3rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(22,163,74,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800; letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent2) 0%, #86efac 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem; color: var(--muted);
+    max-width: 480px; margin: 0 auto 2rem; line-height: 1.7;
+  }
+
+  .hero-trust {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 0.82rem; color: var(--muted); margin-bottom: 3rem;
+  }
+
+  .trust-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border2); }
+
+  /* PRICING GRID */
+  .pricing-section {
+    padding: 2rem 1.5rem 6rem;
+    max-width: 980px; margin: 0 auto;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  .pricing-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 2rem;
+    display: flex; flex-direction: column;
+    transition: border-color .2s, transform .2s;
+    position: relative;
+  }
+
+  .pricing-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+
+  .pricing-card.featured {
+    background: var(--bg3);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 40px var(--accent-glow);
+    transform: scale(1.02);
+  }
+
+  .pricing-card.featured:hover { transform: scale(1.02) translateY(-3px); }
+
+  .pricing-badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff;
+    font-size: 0.72rem; font-weight: 600; padding: 5px 14px; border-radius: 100px;
+    white-space: nowrap; letter-spacing: 0.05em;
+  }
+
+  .pricing-name {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+  }
+
+  .pricing-price-row { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 4px; }
+
+  .pricing-original {
+    font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+    color: var(--muted); text-decoration: line-through; margin-bottom: 2px;
+  }
+
+  .pricing-discount {
+    display: inline-block; background: rgba(239,68,68,0.15); color: #f87171;
+    font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 100px;
+    margin-left: 8px; letter-spacing: 0.05em; vertical-align: middle;
+  }
+
+  .pricing-price {
+    font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800;
+    line-height: 1; color: var(--text);
+  }
+
+  .pricing-currency {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700;
+    color: var(--muted); margin-bottom: 8px;
+  }
+
+  .pricing-per { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.5rem; }
+
+  .pricing-trial {
+    font-size: 0.78rem; color: var(--accent2);
+    background: var(--green-bg); border-radius: 6px;
+    padding: 4px 10px; display: inline-block; margin-bottom: 1.5rem;
+  }
+
+  .pricing-divider { height: 1px; background: var(--border); margin-bottom: 1.5rem; }
+
+  .pricing-features {
+    list-style: none; display: flex; flex-direction: column;
+    gap: 12px; flex: 1; margin-bottom: 2rem;
+  }
+
+  .pricing-features li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.9rem; color: var(--text);
+  }
+
+  .pricing-features li .check {
+    color: var(--green); flex-shrink: 0; margin-top: 2px; font-size: 0.85rem;
+  }
+
+  .pricing-features li.muted { color: var(--muted); }
+  .pricing-features li.muted .check { color: var(--muted); }
+
+  /* FAQ */
+  .faq-section {
+    max-width: 680px; margin: 0 auto; padding: 2rem 1.5rem 6rem;
+  }
+
+  .faq-section h2 {
+    font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800;
+    text-align: center; letter-spacing: -0.02em; margin-bottom: 3rem;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border); padding: 1.5rem 0;
+  }
+
+  .faq-q {
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 1rem;
+    margin-bottom: 0.6rem; cursor: pointer;
+  }
+
+  .faq-a { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+  /* BOTTOM CTA */
+  .bottom-cta {
+    text-align: center; padding: 5rem 1.5rem;
+    border-top: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+
+  .bottom-cta::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 500px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(22,163,74,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .bottom-cta h2 {
+    font-size: clamp(2rem, 4vw, 3rem); font-weight: 800;
+    letter-spacing: -0.03em; margin-bottom: 1rem;
+  }
+
+  .bottom-cta p { color: var(--muted); margin-bottom: 2rem; }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    background: linear-gradient(135deg, #fff 40%, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  footer p { font-size: 0.82rem; color: var(--muted); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.6s ease both; }
+  .fade-up-2 { animation: fadeUp 0.6s 0.1s ease both; }
+  .fade-up-3 { animation: fadeUp 0.6s 0.2s ease both; }
+
+  @media (max-width: 700px) {
+    nav { padding: 1rem; }
+    .nav-links { display: none; }
+    .pricing-card.featured { transform: none; }
+    footer { flex-direction: column; text-align: center; }
+  }
+
+  /* TIMER BANNER */
+  .timer-banner {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: #fff;
+    text-align: center;
+    padding: 12px 20px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    position: sticky;
+    top: 65px;
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .timer-banner .timer-countdown {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+    min-width: 60px;
+    display: inline-block;
+  }
+
+  .timer-banner .timer-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #fbbf24;
+    animation: pulse 1s infinite;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="https://leadly-main.netlify.app" class="nav-logo">Leadly</a>
+  <div class="nav-links">
+    <a href="https://leadly-main.netlify.app#how-it-works">How it works</a>
+    <a href="https://leadly-main.netlify.app#features">Features</a>
+    <a href="#">Pricing</a>
+    <a href="https://leadly-backend-tgbl.onrender.com/dashboard-page">Dashboard</a>
+  </div>
+  <a href="https://leadly-backend-tgbl.onrender.com/dashboard-page" class="btn btn-primary">Dashboard →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1 class="fade-up">Simple, honest <em>pricing</em></h1>
+  <p class="hero-sub fade-up-2">Start on the free plan, no credit card required. Upgrade when you need more. Cancel anytime.</p>
+  <div class="hero-trust fade-up-3">
+    <span>✓ Free plan to start</span>
+    <span class="trust-dot"></span>
+    <span>✓ No credit card required</span>
+    <span class="trust-dot"></span>
+    <span>✓ Cancel anytime</span>
+  </div>
+</section>
+
+<!-- PRICING CARDS -->
+<section class="pricing-section">
+  <div class="pricing-grid">
+
+    <!-- FREE -->
+    <div class="pricing-card fade-up">
+      <div class="pricing-name">Free</div>
+      <div class="pricing-price-row">
+        <span class="pricing-currency">$</span>
+        <span class="pricing-price">0</span>
+      </div>
+      <div class="pricing-per">forever, no credit card needed</div>
+      <div class="pricing-trial">Free plan — upgrade anytime</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li><span class="check">✓</span> 50 leads per month</li>
+        <li><span class="check">✓</span> 50 business searches (Find Leads)</li>
+        <li><span class="check">✓</span> Free lead capture page</li>
+        <li><span class="check">✓</span> AI lead capture</li>
+        <li><span class="check">✓</span> Email notifications</li>
+        <li><span class="check">✓</span> 1 website</li>
+        <li><span class="check">✓</span> Basic analytics dashboard</li>
+      </ul>
+      <a href="https://leadly-backend-tgbl.onrender.com/dashboard-page" class="btn btn-outline btn-full btn-lg">Get started free →</a>
+    </div>
+
+    <!-- STARTER -->
+    <div class="pricing-card fade-up">
+      <div class="pricing-name">Starter</div>
+      <div class="pricing-price-row">
+        <span class="pricing-currency">$</span>
+        <span class="pricing-price">9</span>
+      </div>
+      <div class="pricing-per">per month, billed monthly</div>
+      <div class="pricing-trial">$9/mo, cancel anytime</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li><span class="check">✓</span> 150 leads per month</li>
+        <li><span class="check">✓</span> Free lead capture page</li>
+        <li><span class="check">✓</span> AI lead capture</li>
+        <li><span class="check">✓</span> Email notifications</li>
+        <li><span class="check">✓</span> 3 websites</li>
+        <li><span class="check">✓</span> Basic analytics dashboard</li>
+      </ul>
+      <a href="https://leadly-backend-tgbl.onrender.com/signup-page?plan=starter" class="btn btn-outline btn-full btn-lg">Choose Starter →</a>
+    </div>
+
+    <!-- PRO (featured) -->
+    <div class="pricing-card featured fade-up-2">
+      <div class="pricing-badge">⚡ Most Popular</div>
+      <div class="pricing-name">Pro</div>
+      <div class="pricing-price-row">
+        <span class="pricing-currency">$</span>
+        <span class="pricing-price">29</span>
+      </div>
+      <div class="pricing-per">per month, billed monthly</div>
+      <div class="pricing-trial">$29/mo, cancel anytime</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li><span class="check">✓</span> 250 leads per month</li>
+        <li><span class="check">✓</span> 250 business searches (Find Leads)</li>
+        <li><span class="check">✓</span> Free lead capture page</li>
+        <li><span class="check">✓</span> AI lead capture + qualification scoring</li>
+        <li><span class="check">✓</span> Email + SMS notifications</li>
+        <li><span class="check">✓</span> 5 websites</li>
+        <li><span class="check">✓</span> Full analytics dashboard</li>
+        <li><span class="check">✓</span> CRM integrations via Zapier</li>
+        <li><span class="check">✓</span> Priority email support</li>
+      </ul>
+      <a href="https://leadly-backend-tgbl.onrender.com/dashboard-page" class="btn btn-primary btn-full btn-lg">Choose plan →</a>
+    </div>
+
+    <!-- AGENCY -->
+    <div class="pricing-card fade-up-3">
+      <div class="pricing-name">Agency</div>
+      <div class="pricing-price-row">
+        <span class="pricing-currency">$</span>
+        <span class="pricing-price">79</span>
+      </div>
+      <div class="pricing-per">per month, billed monthly</div>
+      <div class="pricing-trial">$79/mo, cancel anytime</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li><span class="check">✓</span> Unlimited leads</li>
+        <li><span class="check">✓</span> Unlimited business searches (Find Leads)</li>
+        <li><span class="check">✓</span> Unlimited lead capture pages</li>
+        <li><span class="check">✓</span> Advanced AI scoring</li>
+        <li><span class="check">✓</span> Email + SMS notifications</li>
+        <li><span class="check">✓</span> Unlimited websites</li>
+        <li><span class="check">✓</span> Full analytics + reporting</li>
+        <li><span class="check">✓</span> CRM integrations via Zapier</li>
+        <li><span class="check">✓</span> White label option</li>
+        <li><span class="check">✓</span> Priority support</li>
+      </ul>
+      <a href="https://leadly-backend-tgbl.onrender.com/dashboard-page" class="btn btn-outline btn-full btn-lg">Choose plan →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <h2>Frequently asked questions</h2>
+
+  <div class="faq-item">
+    <div class="faq-q">Do I need a credit card to start?</div>
+    <div class="faq-a">No. The free plan needs no credit card. You only enter payment info if you choose a paid plan, which is billed monthly and can be canceled anytime.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">What happens if I choose a paid plan?</div>
+    <div class="faq-a">You enter payment info at checkout and are billed monthly. You can cancel anytime from your account, and the free plan stays available.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Can I cancel anytime?</div>
+    <div class="faq-a">Yes, absolutely. Cancel from your dashboard at any time. No contracts, no cancellation fees, no questions asked.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Do I need a website to use Leadly?</div>
+    <div class="faq-a">No. Every plan includes a free lead capture page hosted by Leadly. Just share your link anywhere — social media, email, Google Business — and leads come straight to your dashboard.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">What CRMs does Leadly integrate with?</div>
+    <div class="faq-a">Via Zapier, Leadly connects with 5,000+ apps including Salesforce, HubSpot, Pipedrive, Google Sheets, Slack, and more. Available on Pro and Agency plans.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Can I upgrade or downgrade my plan?</div>
+    <div class="faq-a">Yes. You can change your plan at any time from your dashboard. Changes take effect immediately.</div>
+  </div>
+</section>
+
+<!-- BOTTOM CTA -->
+<section class="bottom-cta">
+  <h2>Start capturing leads today</h2>
+  <p>Free plan, no credit card needed. Setup in 60 seconds.</p>
+  <a href="https://leadly-backend-tgbl.onrender.com/dashboard-page" class="btn btn-primary btn-lg">Get started free →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Leadly</div>
+  <p>© 2026 Leadly. All rights reserved.</p>
+  <div style="display:flex;gap:1.2rem">
+    <a href="https://tiktok.com/@getleadly" style="font-size:0.82rem;color:var(--muted)">TikTok</a>
+    <a href="https://instagram.com/getleadly_" style="font-size:0.82rem;color:var(--muted)">Instagram</a>
+    <a href="/privacy" style="font-size:0.82rem;color:var(--muted)">Privacy Policy</a>
+    <a href="/terms" style="font-size:0.82rem;color:var(--muted)">Terms</a>
+  </div>
+</footer>
+
+</body>
+</html>

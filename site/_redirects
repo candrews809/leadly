@@ -1,0 +1,11 @@
+# Proxy API requests to Render backend
+/api/*               https://leadly-backend-tgbl.onrender.com/api/:splat         200
+
+# Proxy app pages to Render backend (200 = URL stays on useleadly.io)
+/signup              https://leadly-backend-tgbl.onrender.com/signup-page        200
+/signup-page         https://leadly-backend-tgbl.onrender.com/signup-page        200
+/onboarding-page     https://leadly-backend-tgbl.onrender.com/onboarding-page    200
+/dashboard-page      https://leadly-backend-tgbl.onrender.com/dashboard-page     200
+/integrations-page   https://leadly-backend-tgbl.onrender.com/integrations-page  200
+/reset-password      https://leadly-backend-tgbl.onrender.com/reset-password     200
+/page/*              https://leadly-backend-tgbl.onrender.com/page/:splat        200
