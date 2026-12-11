@@ -1,3 +1,6 @@
+# Send www to the main domain (one copy for Google)
+https://www.useleadly.io/*  https://useleadly.io/:splat  301!
+
 # Proxy API requests to Render backend
 /api/*               https://leadly-backend-tgbl.onrender.com/api/:splat         200
 
