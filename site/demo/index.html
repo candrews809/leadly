@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadly Prospect Map: Live Demo</title>
+<meta name="description" content="Try the Leadly Prospect Map: every lead on one map, filter by state, click a pin for the decision maker, track who has been emailed and keep notes.">
+<link rel="canonical" href="https://useleadly.io/demo/">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<style>
+  :root { --bg:#0e0f0e; --panel:#161816; --line:#2a2d2a; --text:#f2f0ea; --muted:#9a9d97; --green:#3ddc84; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); display:flex; height:100vh; }
+  #side { width:360px; min-width:360px; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; }
+  #side header { padding:14px 16px 8px; }
+  #side h1 { font-size:18px; margin:0 0 4px; } #side h1 span { color:var(--green); }
+  #side h1 a.brand { color:var(--green); text-decoration:none; } #side h1 a.brand:hover { text-decoration:underline; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .back { display:inline-block; padding:5px 10px; background:var(--green); color:#0e0f0e; border-radius:6px; font-size:12px; font-weight:600; text-decoration:none; }
+  .back:hover { filter:brightness(1.1); }
+  .stats { color:var(--muted); font-size:12px; }
+  .filters { padding:8px 16px; display:grid; gap:6px; border-bottom:1px solid var(--line); }
+  .filters input, .filters select { width:100%; padding:7px 8px; background:#0f110f; color:var(--text); border:1px solid var(--line); border-radius:6px; }
+  .tabs { display:flex; border-bottom:1px solid var(--line); }
+  .tabs button { flex:1; padding:8px; background:none; border:0; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--text); border-color:var(--green); }
+  #list { overflow:auto; flex:1; }
+  .item { padding:9px 16px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .item:hover { background:#1d201d; }
+  .item b { display:block; } .item small { color:var(--muted); }
+  #map { flex:1; }
+  .pop h3 { margin:0 0 2px; font-size:15px; } .pop .sum { color:#444; margin:4px 0 8px; }
+  .pop .lead { background:#eefbf3; border-left:3px solid #1f9d55; padding:6px 8px; margin-bottom:6px; }
+  .pop .k { color:#777; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+  .pop .missing { color:#aaa; font-style:italic; }
+  .pop .others { max-height:150px; overflow:auto; border-top:1px solid #ddd; padding-top:4px; }
+  .pop .o { padding:3px 0; border-bottom:1px dotted #ddd; font-size:12px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:9px; background:#eee; margin-right:3px; }
+  .tag.sent { background:#d7f5e3; color:#126b38; } .tag.dnc { background:#fde2e2; color:#9b1c1c; } .tag.approx { background:#fff3cd; color:#7a5b00; }
+  .tag.note { background:#e3ecff; color:#1d3f8f; }
+  .leaflet-popup-content { width:340px !important; }
+  .notes { margin-top:8px; border-top:1px solid #ddd; padding-top:6px; }
+  .notes textarea { width:100%; min-height:70px; resize:vertical; font:13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding:6px; border:1px solid #ccc; border-radius:6px; }
+  .notes .row { display:flex; justify-content:space-between; align-items:center; margin-top:4px; font-size:11px; color:#777; }
+  .notes button { background:#1f9d55; color:#fff; border:0; border-radius:5px; padding:4px 10px; cursor:pointer; }
+  .item .np { display:block; margin-top:3px; color:#b9c8f0; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .noteio { display:flex; gap:6px; } .noteio button { flex:1; padding:6px; background:#0f110f; color:var(--muted); border:1px solid var(--line); border-radius:6px; cursor:pointer; font-size:12px; }
+  .noteio button:hover { color:var(--text); }
+
+  #side h1 .demo-pill, .demo-pill { font-size:10px; letter-spacing:.08em; background:var(--green); color:#0e0f0e; padding:2px 6px; border-radius:5px; vertical-align:middle; }
+  .demo-note { color:var(--muted); font-size:12px; margin:2px 0 6px; }
+  #tour { position:fixed; right:18px; bottom:18px; z-index:1000; width:330px; background:#0e0f0e; color:var(--text);
+          border:1px solid var(--green); border-radius:12px; padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  #tour .n { color:var(--green); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+  #tour h2 { font-size:18px; margin:4px 0 6px; line-height:1.2; }
+  #tour p { margin:0 0 10px; color:#cfd2cb; font-size:13px; }
+  #tour .btns { display:flex; gap:8px; justify-content:flex-end; align-items:center; }
+  #tour button, #tour a.cta { background:var(--green); color:#0e0f0e; border:0; border-radius:7px; padding:7px 12px; font-weight:700; cursor:pointer; text-decoration:none; font-size:13px; }
+  #tour button.ghost { background:none; color:var(--muted); border:1px solid var(--line); font-weight:500; }
+  #tour .x { position:absolute; top:6px; right:10px; background:none !important; color:var(--muted) !important; padding:2px !important; font-size:16px; }
+  #tourOpen { position:fixed; right:18px; bottom:18px; z-index:1000; display:none; background:var(--green); color:#0e0f0e; border:0; border-radius:20px; padding:9px 14px; font-weight:700; cursor:pointer; }
+  @media (max-width: 760px) {
+    body { flex-direction:column-reverse; height:auto; min-height:100vh; }
+    #map { flex:none; height:58vh; }
+    #side { width:100%; min-width:0; border-right:0; border-top:1px solid var(--line); }
+    #list { max-height:60vh; }
+    .filters { grid-template-columns:1fr 1fr; } .filters input, .noteio { grid-column:1 / -1; }
+    #tour { left:10px; right:10px; width:auto; bottom:10px; top:auto; }
+    #tourOpen { bottom:10px; top:auto; }
+    .leaflet-popup-content { width:280px !important; }
+  }
+</style>
+</head>
+<body>
+<aside id="side">
+  <header>
+    <div class="topbar"><a class="back" id="backLeads" href="https://useleadly.io/" title="Leadly home">&larr; useleadly.io</a><a class="back" href="https://useleadly.io/signup-page">Start free</a></div>
+    <h1><a class="brand" id="brandLink" href="https://useleadly.io/" title="Leadly home">Leadly</a> Prospect Map <span class="demo-pill">DEMO</span></h1>
+    <div class="demo-note">Every company and person here is fictional. Your map fills with your own leads.</div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="filters">
+    <input id="q" placeholder="Search company, person, email, city…">
+    <select id="fCountry"><option value="">All countries</option></select>
+    <select id="fState"><option value="">All states / regions</option></select>
+    <select id="fInd"><option value="">All industries</option></select>
+    <select id="fDept"><option value="">All departments</option></select>
+    <select id="fSent">
+      <option value="">Any email status</option><option value="none">Not emailed yet</option>
+      <option value="1">Last sent: Day 1</option><option value="3">Last sent: Day 3</option><option value="7">Last sent: Day 7</option>
+    </select>
+    <select id="fPhone"><option value="">Phone: any</option><option value="yes">Has a phone number</option></select>
+    <select id="fNotes"><option value="">Notes: any</option><option value="yes">Has notes</option><option value="no">No notes yet</option></select>
+    <select id="fSource"><option value="">All lead sources</option></select>
+    <div class="noteio"><button id="nExport" title="Download every note as a backup file">Back up notes</button><button id="nImport" title="Load notes from a backup file">Restore notes</button></div>
+    <input type="file" id="nFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="tabs"><button id="tMap" class="on">On map</button><button id="tOff">Not mapped</button></div>
+  <div id="list"></div>
+</aside>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="demo_data.js?v=1797017248"></script>
+<script>
+const DATA = window.LEADLY_DATA;
+if (!DATA) { document.body.innerHTML = '<p style="padding:24px">Demo data did not load. Please refresh the page.</p>'; throw new Error("no lead data"); }
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url = u => { if (!u) return ""; return /^https?:\/\//i.test(u) ? u : "https://" + u; };
+const S = DATA.stats;
+document.getElementById("stats").textContent =
+  `${S.companies.toLocaleString()} companies · ${S.contacts.toLocaleString()} contacts · ${S.mappedCompanies.toLocaleString()} on map · ${S.withPhone} with phone · source ${S.export}`;
+
+// ---- notes: saved in this browser, keyed to the lead so map rebuilds keep them ----
+const NOTES_KEY = "leadly-demo-notes-v1";
+let NOTES = {};
+try { NOTES = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}") || {}; } catch (e) { NOTES = {}; }
+const noteOf = co => (NOTES[co.key] && NOTES[co.key].text) || "";
+function saveNote(key, text) {
+  text = text.replace(/\s+$/, "");
+  if (text) NOTES[key] = { text, at: new Date().toISOString() }; else delete NOTES[key];
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify(NOTES)); return true; } catch (e) { return false; }
+}
+const when = iso => iso ? new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+
+const map = L.map("map", { preferCanvas: true, worldCopyJump: true, minZoom: 2 }).setView([25, 0], 2);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "&copy; OpenStreetMap contributors · places &copy; GeoNames" }).addTo(map);
+const cluster = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 45 });
+map.addLayer(cluster);
+
+function sentTag(c) {
+  if (c.dnc) return '<span class="tag dnc">Do not contact</span>';
+  return c.sent ? `<span class="tag sent">Day ${c.sent.day} sent ${esc(c.sent.at)}</span>` : '<span class="tag">Not emailed</span>';
+}
+function field(label, val, link) {
+  const v = val ? (link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(val)}</a>` : esc(val)) : '<span class="missing">not on file</span>';
+  return `<div><span class="k">${label}</span> ${v}</div>`;
+}
+function popup(co) {
+  const L0 = co.contacts[0];
+  const listing = !L0.name && (L0.source === "OpenStreetMap");
+  const others = co.contacts.slice(1).map(c =>
+    `<div class="o"><b>${esc(c.name || c.email)}</b>${c.title ? " · " + esc(c.title) : ""}<br>
+     <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.phone ? " · " + esc(c.phone) : ""} ${sentTag(c)}</div>`).join("");
+  return `<div class="pop">
+    <h3>${co.website ? `<a href="${esc(url(co.website))}" target="_blank" rel="noopener">${esc(co.company)}</a>` : esc(co.company)}</h3>
+    ${co.suspect ? '<div><span class="tag dnc">Likely placeholder/test record: generic domain ' + esc(co.domain) + '</span></div>' : ""}
+    <div>${esc([co.city, co.state].filter(Boolean).join(", ") || co.country || co.hq)}
+      ${co.country && co.country !== "United States" && (co.city || co.state) ? " · " + esc(co.country) : ""}
+      ${co.precision === "state" || co.precision === "region" ? '<span class="tag approx">pin at state/region centre</span>' : ""}
+      ${co.precision === "country" ? '<span class="tag approx">pin at country centre</span>' : ""}
+      ${co.precision === "domain" ? '<span class="tag approx">country guessed from email domain</span>' : ""}</div>
+    <div class="sum">${co.summary ? esc(co.summary) : '<span class="missing">No company details on file</span>'}</div>
+    <div class="lead"><div class="k">${listing ? "Business line (public OpenStreetMap listing; ask for the owner)" : "Person in charge (most senior contact on file)"}</div>
+      ${listing ? "" : `<b>${esc(L0.name || "Name not on file")}</b>${L0.title ? " · " + esc(L0.title) : ""}`}
+      ${field("Email", L0.email, "mailto:" + L0.email)}
+      ${field("Phone", L0.phone, L0.phone ? "tel:" + L0.phone.replace(/[^\d+]/g, "") : "")}
+      ${L0.linkedin ? field("LinkedIn", "profile", url(L0.linkedin)) : ""}
+      <div>${sentTag(L0)}${L0.decision === "Yes" ? '<span class="tag">Decision maker</span>' : ""}</div>
+    </div>
+    ${co.contacts.length > 1 ? `<div class="k">Other contacts (${co.contacts.length - 1})</div><div class="others">${others}</div>` : ""}
+    <div class="notes" data-k="${esc(co.key)}"><div class="k">Your notes</div>
+      <textarea placeholder="Call notes, best time to reach them, what they said…">${esc(noteOf(co))}</textarea>
+      <div class="row"><span class="nstat">${NOTES[co.key] ? "Saved " + esc(when(NOTES[co.key].at)) : "Not saved yet"}</span><button type="button">Save note</button></div>
+    </div>
+  </div>`;
+}
+
+// one handler for every notes box: popups and the side panel alike; typing autosaves after a pause.
+// timers are kept per lead, so typing in one box and quickly moving to another never drops the first note.
+const noteTimers = new Map();
+function commitNote(box) {
+  clearTimeout(noteTimers.get(box.dataset.k)); noteTimers.delete(box.dataset.k);
+  const ok = saveNote(box.dataset.k, box.querySelector("textarea").value);
+  const rec = NOTES[box.dataset.k];
+  box.querySelector(".nstat").textContent = !ok ? "Could not save (browser storage full or blocked)" : rec ? "Saved " + when(rec.at) : "Note cleared";
+  const co = byKey.get(box.dataset.k);
+  if (co) co._notes = noteOf(co).toLowerCase();
+  refreshItem(box.dataset.k);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".notes button"); if (b) commitNote(b.closest(".notes"));
+});
+document.addEventListener("input", e => {
+  const t = e.target.closest(".notes textarea"); if (!t) return;
+  const box = t.closest(".notes"); box.querySelector(".nstat").textContent = "Typing…";
+  clearTimeout(noteTimers.get(box.dataset.k));
+  noteTimers.set(box.dataset.k, setTimeout(() => commitNote(box), 800));
+});
+// a popup closed mid-typing still saves what was typed
+map.on("popupclose", e => {
+  const el = e.popup.getElement && e.popup.getElement();
+  const box = el && el.querySelector(".notes");
+  if (box && noteTimers.has(box.dataset.k)) commitNote(box);
+});
+
+const byKey = new Map();
+DATA.companies.forEach(co => {
+  co._text = [co.company, co.domain, co.city, co.state, co.country, co.industry, ...co.contacts.flatMap(c => [c.name, c.email, c.title])].join(" ").toLowerCase();
+  co._notes = noteOf(co).toLowerCase();
+  if (co.lat != null) {
+    co._m = L.circleMarker([co.lat, co.lon], { radius: 7, color: "#0e0f0e", weight: 1, fillColor: "#3ddc84", fillOpacity: .9 })
+      .bindPopup(() => popup(co), { maxWidth: 360 });
+  }
+  byKey.set(co.key, co);
+});
+
+function fill(id, vals) {
+  const el = document.getElementById(id);
+  [...new Set(vals.filter(Boolean))].sort().forEach(v => el.add(new Option(v, v)));
+}
+fill("fCountry", DATA.companies.map(c => c.country));
+if (DATA.companies.some(c => !c.country)) document.getElementById("fCountry").add(new Option("Location unknown", "__none"));
+function fillRegions() {
+  const el = document.getElementById("fState"), cur = el.value, ctry = document.getElementById("fCountry").value;
+  el.length = 1;
+  fill("fState", DATA.companies.filter(c => !ctry || c.country === ctry).map(c => c.region));
+  if ([...el.options].some(o => o.value === cur)) el.value = cur;
+}
+fillRegions();
+fill("fInd", DATA.companies.map(c => c.industry));
+fill("fDept", DATA.companies.flatMap(c => c.contacts.map(p => p.department)));
+fill("fSource", DATA.companies.flatMap(c => c.sources || []));
+
+let tab = "map";
+function passes(co) {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const st = document.getElementById("fState").value, ind = document.getElementById("fInd").value,
+        dept = document.getElementById("fDept").value, sent = document.getElementById("fSent").value,
+        ph = document.getElementById("fPhone").value, ctry = document.getElementById("fCountry").value,
+        nt = document.getElementById("fNotes").value, src = document.getElementById("fSource").value;
+  if (q && !co._text.includes(q) && !co._notes.includes(q)) return false;
+  if (ctry === "__none" ? co.country : ctry && co.country !== ctry) return false;
+  if (st && co.region !== st) return false;
+  if (nt === "yes" && !co._notes) return false;
+  if (nt === "no" && co._notes) return false;
+  if (src && !(co.sources || []).includes(src)) return false;
+  if (ind && co.industry !== ind) return false;
+  if (dept && !co.contacts.some(c => c.department === dept)) return false;
+  if (sent === "none" && co.contacts.some(c => c.sent)) return false;
+  if (sent && sent !== "none" && !co.contacts.some(c => c.sent && String(c.sent.day) === sent)) return false;
+  if (ph === "yes" && !co.contacts.some(c => c.phone)) return false;
+  return true;
+}
+function render() {
+  const shown = DATA.companies.filter(passes);
+  cluster.clearLayers();
+  cluster.addLayers(shown.filter(c => c._m).map(c => c._m));
+  const rows = shown.filter(c => tab === "map" ? c.lat != null : c.lat == null);
+  document.getElementById("tMap").textContent = `On map (${shown.filter(c => c.lat != null).length})`;
+  document.getElementById("tOff").textContent = `Not mapped (${shown.filter(c => c.lat == null).length})`;
+  const list = document.getElementById("list");
+  list.innerHTML = rows.slice(0, 400).map(itemHtml).join("") +
+    (rows.length > 400 ? `<div class="item"><small>Showing 400 of ${rows.length}. Narrow the filters to see more.</small></div>` : "");
+}
+function itemInner(c) {
+  const p = c.contacts[0], n = noteOf(c);
+  return `<b>${esc(c.company)}</b>${c.suspect ? ' <span class="tag dnc">likely placeholder</span>' : ""}${n ? ' <span class="tag note">note</span>' : ""}
+    <small>${esc(p.name || p.email || p.phone || c.industry || "Business listing")}${p.title ? " · " + esc(p.title) : ""}<br>${esc([c.city, c.state, c.country].filter(Boolean).join(", ") || "location not on file")}</small>
+    <span class="np">${n ? esc(n.split("\n")[0]) : "+ add a note"}</span>`;
+}
+const itemHtml = c => `<div class="item" data-k="${esc(c.key)}">${itemInner(c)}</div>`;
+function refreshItem(key) {
+  const el = [...document.querySelectorAll("#list .item[data-k]")].find(x => x.dataset.k === key);
+  const co = byKey.get(key); if (el && co) el.innerHTML = itemInner(co);
+}
+let openSeq = 0;   // bumps on every list click and every popup close, so a stale safety net never reopens a popup
+map.on("popupclose", () => { openSeq++; });
+document.getElementById("list").addEventListener("click", e => {
+  const it = e.target.closest(".item[data-k]"); if (!it) return;
+  const co = byKey.get(it.dataset.k); if (!co) return;
+  map.closePopup();
+  const mine = ++openSeq;
+  if (co._m) {
+    const m = co._m;
+    // a lone dot is not inside a cluster, and the cluster plugin never calls back for it: open it directly
+    const open = () => { if (mine === openSeq) { m.openPopup(); openSeq = mine; } };
+    if (cluster.getVisibleParent(m) === m) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 9)); setTimeout(open, 300); }
+    else cluster.zoomToShowLayer(m, open);
+    // safety net: if nothing opened and the user has not moved on, show the lead at its pin anyway
+    setTimeout(() => { if (mine === openSeq && !m.isPopupOpen()) L.popup({ maxWidth: 360 }).setLatLng(m.getLatLng()).setContent(popup(co)).openOn(map); }, 1800);
+  }
+  else L.popup({ maxWidth: 360 }).setLatLng(map.getCenter()).setContent(popup(co)).openOn(map);
+});
+let searchTimer = null;
+document.getElementById("q").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(render, 250); });
+["fState", "fInd", "fDept", "fSent", "fPhone", "fNotes", "fSource"].forEach(id => document.getElementById(id).addEventListener("change", render));
+document.getElementById("fCountry").addEventListener("change", () => {
+  fillRegions(); render();
+  const ctry = document.getElementById("fCountry").value;
+  const pts = DATA.companies.filter(c => c._m && (!ctry || c.country === ctry)).map(c => [c.lat, c.lon]);
+  if (ctry && ctry !== "__none" && pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: 7 });
+  else if (!ctry) map.setView([25, 0], 2);
+});
+document.getElementById("nExport").onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: "leadly-map-notes", savedAt: new Date().toISOString(), notes: NOTES }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `leadly-map-notes-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+document.getElementById("nImport").onclick = () => document.getElementById("nFile").click();
+document.getElementById("nFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const got = JSON.parse(await f.text()).notes || {};
+    let n = 0;
+    for (const [k, v] of Object.entries(got)) {
+      if (!v || typeof v.text !== "string") continue;
+      if (!NOTES[k] || (v.at || "") > (NOTES[k].at || "")) { NOTES[k] = { text: v.text, at: v.at || new Date().toISOString() }; n++; }
+    }
+    localStorage.setItem(NOTES_KEY, JSON.stringify(NOTES));
+    DATA.companies.forEach(co => co._notes = noteOf(co).toLowerCase());
+    render(); alert(`Restored ${n} note(s). Newer notes already here were kept.`);
+  } catch (err) { alert("That file is not a Leadly map notes backup."); }
+  e.target.value = "";
+};
+const tMapBtn = document.getElementById("tMap"), tOffBtn = document.getElementById("tOff");
+tMapBtn.onclick = () => { tab = "map"; tMapBtn.classList.add("on"); tOffBtn.classList.remove("on"); render(); };
+tOffBtn.onclick = () => { tab = "off"; tOffBtn.classList.add("on"); tMapBtn.classList.remove("on"); render(); };
+// leaving for the dashboard: flush any note still waiting to autosave first
+window.addEventListener("pagehide", () => { document.querySelectorAll(".notes").forEach(b => { if (noteTimers.has(b.dataset.k)) commitNote(b); }); });
+render();
+</script>
+
+<div id="tour" role="dialog" aria-label="Map tour">
+  <button class="x" id="tourX" title="Close the tour">&times;</button>
+  <div class="n" id="tourN"></div><h2 id="tourT"></h2><p id="tourP"></p>
+  <div class="btns"><button class="ghost" id="tourBack">Back</button><span id="tourGo"></span></div>
+</div>
+<button id="tourOpen">Take the tour</button>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const set = (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(new Event("change")); };
+  const reset = () => {
+    $("q").value = "";
+    ["fCountry", "fState", "fInd", "fDept", "fSent", "fPhone", "fNotes", "fSource"].forEach(id => $(id).value = "");
+    fillRegions(); $("tMap").click(); map.closePopup();
+  };
+  const co = DATA.companies;
+  // the "star" lead: a Texas company with a decision maker, a phone, a Day 3 email and other contacts
+  const star = co.find(c => c.state === "Texas" && c.city === "Austin" && c.contacts.length > 1 && c.contacts[0].phone && c.contacts[0].sent && c.contacts[0].sent.day === 3 && !c.contacts[0].dnc)
+            || co.find(c => c.state === "Texas" && c.lat != null);
+  // open a lead's card at its pin: zoom in without animation (clusters split by z14), then open; same safety net as the real map
+  const openCo = (c, after) => {
+    map.closePopup();
+    setTimeout(() => {
+      const m = c._m, ll = m.getLatLng();
+      map.setView([ll.lat + (window.innerWidth < 760 ? .012 : .006), ll.lng], 14, { animate: false });
+      setTimeout(() => {
+        if (cluster.getVisibleParent(m) === m) m.openPopup();
+        else L.popup({ maxWidth: 360 }).setLatLng(ll).setContent(popup(c)).openOn(map);
+        after && setTimeout(after, 150);
+      }, 400);
+    }, 350);
+  };
+  const usView = () => map.setView([38.5, -96.5], window.innerWidth < 760 ? 3 : 4);
+  const fresh = () => DATA.companies.filter(passes).filter(c => c._m);
+  const fitShown = () => { const p = fresh().map(c => [c.lat, c.lon]); if (p.length) map.fitBounds(L.latLngBounds(p).pad(.15), { maxZoom: 8 }); };
+  const STEPS = [
+    { t: "Every lead, on one map", p: "Leadly pins each lead to where the business actually is, so you can see your whole market at a glance.",
+      go: () => { reset(); usView(); } },
+    { t: "Filter by state in one click", p: "Pick a state and the map and list narrow to just those leads. Here: Texas.",
+      go: () => { reset(); set("fCountry", "United States"); set("fState", "Texas"); fitShown(); } },
+    { t: "Click a pin, see who's in charge", p: "Every pin opens the lead card: the decision maker, their email and phone, plus everyone else on file.",
+      go: () => { reset(); set("fCountry", "United States"); set("fState", "Texas"); openCo(star); } },
+    { t: "Know who's been emailed", p: "Each lead shows where it is in your email sequence. Filter to 'Not emailed yet' to see who's next.",
+      go: () => { reset(); set("fCountry", "United States"); set("fState", "Texas"); set("fSent", "none"); fitShown(); } },
+    { t: "Keep notes on every lead", p: "Jot down call notes right on the pin. They save automatically and show up in the list.",
+      go: () => {
+        reset(); set("fCountry", "United States"); set("fState", "Texas");
+        if (!noteOf(star)) { saveNote(star.key, "Called Tue, spoke with the owner. Wants a quote by Friday. Best time: mornings."); star._notes = noteOf(star).toLowerCase(); render(); }
+        openCo(star, () => { const t = document.querySelector(".leaflet-popup .notes textarea"); t && t.scrollIntoView({ block: "nearest" }); });
+      } },
+    { t: "No address? Still tracked", p: "Leads without a location aren't lost. They sit in the Not mapped tab, searchable and clickable.",
+      go: () => { reset(); usView(); $("tOff").click(); } },
+    { t: "Your leads, mapped", p: "Every lead you save lands on your map automatically. Start free and see your own market.",
+      go: () => { reset(); usView(); }, cta: true },
+  ];
+  let i = 0;
+  function show(k) {
+    i = Math.max(0, Math.min(STEPS.length - 1, k));
+    const s = STEPS[i];
+    $("tour").style.display = ""; $("tourOpen").style.display = "none";
+    $("tourN").textContent = `Step ${i + 1} of ${STEPS.length}`;
+    $("tourT").textContent = s.t; $("tourP").textContent = s.p;
+    $("tourBack").style.visibility = i ? "visible" : "hidden";
+    $("tourGo").innerHTML = s.cta ? '<a class="cta" href="https://useleadly.io/signup-page">Start free</a>' : '<button id="tourNext">Next</button>';
+    const nx = $("tourNext"); if (nx) nx.onclick = () => show(i + 1);
+    s.go();
+    document.body.dataset.tourStep = String(i + 1);
+  }
+  $("tourBack").onclick = () => show(i - 1);
+  $("tourX").onclick = () => { $("tour").style.display = "none"; $("tourOpen").style.display = "block"; };
+  $("tourOpen").onclick = () => show(0);
+  const q = new URLSearchParams(location.search);
+  show((parseInt(q.get("step"), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
